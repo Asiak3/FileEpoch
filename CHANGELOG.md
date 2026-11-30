@@ -5,6 +5,12 @@ and versions follow [Semantic Versioning](https://semver.org/) (0.x while in bet
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-30
+
+### Fixed
+
+- Quitting FileEpoch (from the tray menu or after confirming) no longer leaves ghost windows in Alt+Tab on Windows.
+
 ## [0.1.1] - 2026-11-27
 
 ### Added

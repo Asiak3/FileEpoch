@@ -43,13 +43,23 @@ pub fn show_main(app: &AppHandle) {
     }
 }
 
+/// Exits after destroying every window and the tray icon. Exiting with live WebView2 windows can
+/// leave ghost entries in Alt+Tab on Windows (no process behind them).
+fn exit_clean(app: &AppHandle) {
+    let _ = app.remove_tray_by_id(TRAY_ID);
+    for (_, w) in app.webview_windows() {
+        let _ = w.destroy();
+    }
+    app.exit(0);
+}
+
 /// Quits, unless restores are running: then the window asks first (`quit-requested`).
 fn request_quit(app: &AppHandle) {
     if app.state::<RestoreManager>().busy() {
         show_main(app);
         let _ = app.emit("quit-requested", ());
     } else {
-        app.exit(0);
+        exit_clean(app);
     }
 }
 
@@ -123,7 +133,7 @@ pub async fn quit_app(app: AppHandle) {
     while manager.busy() && Instant::now() < deadline {
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
-    app.exit(0);
+    exit_clean(&app);
 }
 
 /// Deletes the password saved for the configured server and user, if any.
